@@ -8,24 +8,29 @@ use App\Models\Todo;
 class TodoList extends Component
 {
     public $task = '';
-    public $editingID = null; // Menyimpan ID yang sedang diedit
-    public $editingTask = ''; // Menyimpan teks baru saat edit
-
+    public $editingID = null;
+    public $editingTask = '';
+    //Add New Task
     public function add()
     {
         $this->validate(['task' => 'required|min:2']);
         Todo::create(['task' => $this->task]);
         $this->reset('task');
+
+        $this->dispatch('toast', [
+            'type' => 'success',
+            'message' => 'Task has successfully added!'
+        ]);
     }
 
-    // Fungsi untuk memicu mode edit
+    //Edit Mode
     public function edit($id)
     {
         $this->editingID = $id;
         $this->editingTask = Todo::find($id)->task;
     }
 
-    // Fungsi untuk menyimpan perubahan
+    // Update
     public function update()
     {
         $this->validate(['editingTask' => 'required|min:2']);
@@ -35,7 +40,12 @@ class TodoList extends Component
             'task' => $this->editingTask
         ]);
 
-        $this->cancelEdit(); // Keluar dari mode edit
+        $this->cancelEdit();
+
+        $this->dispatch('toast', [
+            'type' => 'info',
+            'message' => 'Task has successfully updated!'
+        ]);
     }
 
     public function cancelEdit()
@@ -43,9 +53,15 @@ class TodoList extends Component
         $this->reset('editingID', 'editingTask');
     }
 
+    // Delete
     public function delete($id)
     {
         Todo::find($id)->delete();
+
+        $this->dispatch('toast', [
+            'type' => 'error',
+            'message' => 'Task has successfully deleted!'
+        ]);
     }
 
     public function render()
